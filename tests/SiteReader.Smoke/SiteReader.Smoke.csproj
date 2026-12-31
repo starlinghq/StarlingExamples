@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.9.1" />
-    <Compile Include="../../SiteReader/Crawler.cs;../../SiteReader/SampleServer.cs;../../SiteReader/SiteIndex.cs" />
+    <Compile Include="../../SiteReader/Crawler.cs;../../SiteReader/SampleServer.cs;../../SiteReader/SiteIndex.cs;../../SiteReader/VisualIndex.cs" />
     <None Include="../../SiteReader/sample-site/**" Link="sample-site/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

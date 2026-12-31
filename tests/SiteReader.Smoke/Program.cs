@@ -36,6 +36,7 @@ Require(actual.Order().SequenceEqual(urls.Order()), "Missing, duplicate or unexp
 
 var index = new SiteIndex(SampleServer.DefaultUrl.ToString(), DateTimeOffset.UtcNow,
     [.. pages.SelectMany(p => p.Chunks.Select(c => new Passage(p.Url, p.Title, c, [], [])))]);
+VisualChecks.Run(index);
 var path = Path.GetTempFileName();
 try
 {

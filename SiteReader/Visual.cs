@@ -79,10 +79,9 @@ internal static class Visual
         });
 
         var pages = new List<VisualPage>();
-        // Site furniture (the same header and footer on every page) is cropped and embedded once; later copies point
-        // at the first crop. New crops are embedded in batches after the pages are rendered.
-        var firstCrop = new Dictionary<(string Tag, string Text, double Width, double Height), string>();
-        var toEmbed = new List<string>();
+        // Capture every region. Only byte-identical screenshots may share a vector.
+        var crops = new CropStore(shotsDir);
+        int screenshots = 0;
         var render = new Stopwatch();
         var shoot = new Stopwatch();
         string[] urls = [.. index.Passages.Select(p => p.Url).Distinct()];
@@ -95,7 +94,7 @@ internal static class Visual
             var found = JsonSerializer.Deserialize<List<FoundRegion>>(await page.EvaluateAsync<string>(FindRegionsScript),
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
             render.Stop();
-            string slug = $"page{n + 1:D3}";
+            string slug = $"{crops.RunId}-page{n + 1:D3}";
             string viewportPath = Path.Combine(shotsDir, $"{slug}.png");
             shoot.Start();
             await page.ScreenshotAsync(new() { Path = viewportPath });
@@ -109,23 +108,17 @@ internal static class Visual
             var regions = new List<VisualRegion>();
             foreach (FoundRegion r in kept)
             {
-                var key = (r.Tag, r.Text, Math.Round(r.Width), Math.Round(r.Height));
-                if (!firstCrop.TryGetValue(key, out string? crop))
+                shoot.Start();
+                byte[] png = await page.ScreenshotAsync(new()
                 {
-                    crop = $"{slug}-r{regions.Count + 1}.png";
-                    shoot.Start();
-                    await page.ScreenshotAsync(new()
-                    {
-                        Path = Path.Combine(shotsDir, crop),
-                        FullPage = true,
-                        Clip = new() { X = (float)r.X, Y = (float)r.Y, Width = (float)r.Width, Height = (float)Math.Min(r.Height, 2000) },
-                    });
-                    shoot.Stop();
-                    firstCrop[key] = crop;
-                    toEmbed.Add(crop);
-                }
+                    FullPage = true,
+                    Clip = new() { X = (float)r.X, Y = (float)r.Y, Width = (float)r.Width, Height = (float)Math.Min(r.Height, 2000) },
+                });
+                screenshots++;
+                string crop = crops.Store(png);
+                shoot.Stop();
                 regions.Add(new VisualRegion(r.Tag, r.Role, r.SourceOrder, r.X, r.Y, r.Width, r.Height,
-                    r.Y < ViewportHeight, r.Text, crop, [], ""));
+                    r.Y < ViewportHeight, r.Text, crop, [], VisualRegion.InitialLabel(r.Tag)));
             }
             // The viewport screenshot is kept for people to look at; nothing searches it, so it is not embedded.
             pages.Add(new VisualPage(url, Path.GetFileName(viewportPath), [], regions));
@@ -134,6 +127,7 @@ internal static class Visual
 
         // Rendering needs no model, so it runs while EmbeddingGemma 2 may still be loading; wait for it only here.
         EmbeddingGemma2MultimodalEmbedder embedder = getEmbedder();
+        var toEmbed = crops.Files;
         log($"Embedding {toEmbed.Count} distinct blocks on {pages.Count} pages...");
         var embed = Stopwatch.StartNew();
         var vectors = new Dictionary<string, float[]>();
@@ -151,7 +145,7 @@ internal static class Visual
         }
         embed.Stop();
         log(string.Create(CultureInfo.InvariantCulture,
-            $"(rendering {render.Elapsed.TotalSeconds:F1} s, screenshots {shoot.Elapsed.TotalSeconds:F1} s for {toEmbed.Count + urls.Length}, " +
+            $"(rendering {render.Elapsed.TotalSeconds:F1} s, screenshots {shoot.Elapsed.TotalSeconds:F1} s for {screenshots + urls.Length}, " +
             $"embedding {embed.Elapsed.TotalSeconds:F1} s for {toEmbed.Count} distinct blocks)"));
 
         // Label every region against the descriptions, relative to how the whole site matches each description.
@@ -168,17 +162,14 @@ internal static class Visual
                 for (int i = 0; i < p.Regions.Count; i++)
                 {
                     if (p.Regions[i].Tag == "main")
-                    {
-                        p.Regions[i] = p.Regions[i] with { Label = "the main content" };
                         continue;
-                    }
                     float[] s = scores[all.IndexOf(p.Regions[i])];
                     int best = Enumerable.Range(0, RegionLabels.Length).MaxBy(j => s[j] - mean[j]);
                     p.Regions[i] = p.Regions[i] with { Label = RegionLabels[best] };
                 }
             }
         }
-        return new VisualIndex(ViewportWidth, ViewportHeight, pages);
+        return new VisualIndex(ViewportWidth, ViewportHeight, pages, index.Site, index.CrawledAt);
     }
 
     // Screen order (top to bottom, then left to right) is the order a visitor reads in; source order is what a
@@ -187,17 +178,4 @@ internal static class Visual
         regions.OrderBy(r => Math.Round(r.Y / 40)).ThenBy(r => r.X);
 
     private sealed record FoundRegion(int SourceOrder, string Tag, string Role, double X, double Y, double Width, double Height, string Text);
-}
-
-internal sealed record VisualRegion(string Tag, string Role, int SourceOrder, double X, double Y, double Width, double Height,
-    bool AboveFold, string Text, string Crop, float[] Vector, string Label);
-
-internal sealed record VisualPage(string Url, string Screenshot, float[] Vector, List<VisualRegion> Regions);
-
-internal sealed record VisualIndex(int ViewportWidth, int ViewportHeight, List<VisualPage> Pages)
-{
-    public static VisualIndex? TryLoad(string path) =>
-        File.Exists(path) ? JsonSerializer.Deserialize<VisualIndex>(File.ReadAllText(path)) : null;
-
-    public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this));
 }

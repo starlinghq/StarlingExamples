@@ -112,14 +112,16 @@ async Task<int> RunAsync()
         case "look" when positional is null:
             return await LookAsync(SiteIndex.Load(indexPath), maxRegions, acquisition, indexDir, visualPath);
         case "find" when positional is not null:
-            return FindRegions(VisualIndex.TryLoad(visualPath) ?? throw new FileNotFoundException($"No {visualPath}; run look first."),
+            return FindRegions(VisualIndex.TryLoad(visualPath, SiteIndex.Load(indexPath)) ?? throw new FileNotFoundException($"No matching {visualPath} for this crawl. Run look first."),
                 positional, acquisition, indexDir);
         case "crawl" when positional is not null:
             return await CrawlAsync(positional, maxPages, TimeSpan.FromMilliseconds(delayMs ?? (positional == "sample" ? 0 : 500)), acquisition, indexDir, indexPath);
         case "map" when positional is null:
-            return await MapAsync(SiteIndex.Load(indexPath), VisualIndex.TryLoad(visualPath), sections, acquisition);
+            var mapIndex = SiteIndex.Load(indexPath);
+            return await MapAsync(mapIndex, VisualIndex.TryLoad(visualPath, mapIndex), sections, acquisition);
         case "ask" when positional is not null:
-            return await AskAsync(SiteIndex.Load(indexPath), VisualIndex.TryLoad(visualPath), positional, acquisition);
+            var askIndex = SiteIndex.Load(indexPath);
+            return await AskAsync(askIndex, VisualIndex.TryLoad(visualPath, askIndex), positional, acquisition);
         case "explore":
             return await ExploreAsync(positional, look, maxPages, TimeSpan.FromMilliseconds(delayMs ?? (positional == "sample" ? 0 : 500)), maxRegions, sections,
                 acquisition, indexDir, indexPath, visualPath);
@@ -357,13 +359,14 @@ static async Task<int> ExploreAsync(string? target, bool look, int maxPages, Tim
     ModelAcquisitionOptions acquisition, string indexDir, string indexPath, string visualPath)
 {
     // Every model this session needs starts loading now, in parallel, while the crawl fetches pages.
-    Models.Preload(acquisition, visual: look || File.Exists(visualPath));
+    Models.Preload(acquisition, visual: look);
     if (target is not null)
         await CrawlAsync(target, maxPages, delay, acquisition, indexDir, indexPath);
     SiteIndex index = SiteIndex.Load(indexPath);
     if (look)
         await LookAsync(index, maxRegions, acquisition, indexDir, visualPath);
-    VisualIndex? visual = VisualIndex.TryLoad(visualPath);
+    VisualIndex? visual = VisualIndex.TryLoad(visualPath, index);
+    if (visual is not null && !look) Models.PreloadVisual(acquisition);
     await MapAsync(index, visual, sections, acquisition);
 
     Console.Error.WriteLine();
