@@ -43,6 +43,18 @@ internal static class CrawlChecks
             }
         }
 
+        using (var cancel = new CancellationTokenSource())
+        using (var client = new HttpClient(new Site("<p>First</p><a href='/cancel'>cancel</a>", cancel)))
+        {
+            try
+            {
+                await new Crawler(client, new CrawlerOptions(2, TimeSpan.Zero))
+                    .CrawlAsync(SampleServer.DefaultUrl, Console.WriteLine, cancel.Token);
+                failures.Add("caller cancellation was swallowed");
+            }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested) { }
+        }
+
         var rules = RobotsRules.Parse("""
             User-agent: *
             Disallow: /fallback
@@ -69,7 +81,7 @@ internal static class CrawlChecks
             .CrawlAsync(SampleServer.DefaultUrl, Console.WriteLine, guard.Token);
     }
 
-    private sealed class Site(string html) : HttpMessageHandler
+    private sealed class Site(string html, CancellationTokenSource? cancel = null) : HttpMessageHandler
     {
         public List<string> Paths { get; } = [];
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
@@ -77,6 +89,11 @@ internal static class CrawlChecks
             if (!SampleServer.DefaultUrl.IsBaseOf(request.RequestUri!)) throw new InvalidDataException("Off site");
             string path = request.RequestUri!.PathAndQuery;
             if (path != "/robots.txt") Paths.Add(path);
+            if (path == "/cancel")
+            {
+                cancel!.Cancel();
+                token.ThrowIfCancellationRequested();
+            }
             HttpContent body = path switch
             {
                 "/robots.txt" => new StringContent("User-agent: *\nDisallow: /staff/"),

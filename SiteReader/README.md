@@ -160,6 +160,8 @@ Looking for: a form to sign up
          crop: site-index/shots/page006-r1.png
 ```
 
+The paths above are from the original run. New screenshots use a unique prefix per run so a failed retry leaves saved crops intact. Old images can accumulate under `shots/`. Remove the entire index directory when you no longer need the results. Only visual evidence matching the current site's crawl timestamp is used. Run `look` again after each crawl or when upgrading an older index.
+
 Labels come from comparing each block's image embedding with short descriptions ("a table of information", "a form with text fields", ...). A raw comparison favours a few generic descriptions, so each block takes the description it matches better than the site's blocks match it on average.
 
 ## On a GPU
@@ -212,7 +214,7 @@ Most of those 71 s were waiting, not computing, so `explore` now overlaps and sk
 
 - All models start loading at once on separate threads, while the crawl runs. The SHA-256 checks stay; they now run on several cores at the same time instead of one after another.
 - `look` renders and screenshots the pages while EmbeddingGemma 2 is still loading, and waits for the model only when it starts embedding. Rendering waits for each page's load event instead of network idle, which waited at least 500 ms per page.
-- A block that repeats on every page (header, footer) is cropped and embedded once; the new crops are embedded in batches of 8. The viewport screenshots are still saved, but no longer embedded, since nothing searched them.
+- Every selected block is captured. Byte-identical PNGs share one embedding within the run. Embedding uses batches of 8. The viewport screenshots are still saved, but no longer embedded, since nothing searched them.
 - The crawler does not pause between requests to the bundled sample server, which runs inside the same process. Other sites still get 500 ms between requests unless `--delay` says otherwise. The SHA-256 check is the library's default and protects against a corrupted or altered cache. After `download` has verified the files once, `--verify size` checks only their sizes, which takes the check to zero on later runs (`ask` with three questions on CUDA: 16.7 s with SHA-256, 8.8 s with sizes only). Starling tests its CUDA profiles on an RTX 3090 only; the GPU used here is outside that contract.
 
 ## What it gets wrong
@@ -226,7 +228,7 @@ Most of those 71 s were waiting, not computing, so `explore` now overlaps and sk
 
 ## Crawling other sites
 
-Crawl only sites you are allowed to. The crawler stays on the start URL's scheme, host and port, follows robots.txt (Allow, Disallow, wildcards and Crawl-delay for `*` or its own agent), waits between requests, and stops at `--max-pages`. Its user agent names this repository. Use the final URL. The HTTP crawler skips redirects, including for robots.txt (where it treats an unavailable file as no rules). The optional browser runs page scripts and can load third-party resources, so use it only with trusted pages. The bundled sample needs no third-party resources.
+Crawl only sites you are allowed to. The crawler stays on the start URL's scheme, host and port, follows robots.txt (Allow, Disallow, wildcards and Crawl-delay for `*` or its own agent), waits between requests, and stops at `--max-pages`. The cap counts attempted page requests, including failed or empty pages. Robots exclusions and the robots file itself do not use a slot. A page has a 20-second deadline including its body. Recoverable network failures are logged and the crawl continues. Its user agent names this repository. Use the final URL. The HTTP crawler skips redirects, including for robots.txt (where it treats an unavailable file as no rules). The optional browser runs page scripts and can load third-party resources, so use it only with trusted pages. The bundled sample needs no third-party resources.
 
 ## Models and licences
 
@@ -248,7 +250,9 @@ dotnet restore ../tests/SiteReader.Smoke --locked-mode --source https://api.nuge
 dotnet run --project ../tests/SiteReader.Smoke -c Release --no-restore
 ```
 
-Only AngleSharp 1.9.1 is required. This builds the same crawler, fixture server and JSON index types as SiteReader. It checks a two-page cap, restarts the server, checks all 18 public URLs exactly once and reads the hours table back from a temporary index with empty vectors and entities. Repeated links are normal. Repeated requests, off-site traffic and access to the staff area fail the test. CI also omits the hours page from the build output and expects failure.
+Only AngleSharp 1.9.1 is required. This builds the same crawler, fixture server and JSON index types as SiteReader. It checks a two-page cap, restarts the server, checks all 18 public URLs exactly once and reads the hours table back from a temporary index with empty vectors and entities. Repeated links are normal. Repeated requests, off-site traffic and access to the staff area fail the test. CI also omits the hours page from the build output and expects failure. In-memory tests exercise recoverable failures, stalled reads, base URLs, robots groups, slash-sensitive links, mixed content and visual storage. Run `bash ../tests/SiteReader.Smoke/citation.sh` to check single-line and multiline citations.
+
+After the Release build and text download, run `bash ../tests/SiteReader.Smoke/one-page.sh` for the one-page CPU map regression. This uses a separate temporary index.
 
 ## Replaying the hours check
 
