@@ -1,0 +1,27 @@
+name: FeedbackRadar smoke
+on:
+  push:
+    paths:
+      - 'FeedbackRadar/**'
+      - '.github/workflows/feedback-radar.yml'
+  pull_request:
+    paths:
+      - 'FeedbackRadar/**'
+      - '.github/workflows/feedback-radar.yml'
+permissions:
+  contents: read
+jobs:
+  feedback-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: FeedbackRadar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore --locked-mode --no-http-cache --source https://api.nuget.org/v3/index.json --packages "$RUNNER_TEMP/feedback-packages"
+      - run: dotnet build -c Release --no-restore
+      - run: bash verify.sh smoke

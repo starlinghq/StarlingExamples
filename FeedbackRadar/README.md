@@ -36,3 +36,9 @@ To test input handling, run these separately. Both should exit 1 before loading 
 dotnet run -c Release --no-build -- evaluate /dev/null
 printf 'test\tbad\t\n' | dotnet run -c Release --no-build -- evaluate /dev/stdin
 ```
+
+## Verify the example
+
+After the Release build, run `bash verify.sh smoke` on Linux to check the frozen fixture, its copy in the build output and the error messages for empty, malformed and duplicate tickets. CI runs this check without model downloads.
+
+After `download`, run `bash verify.sh replay` for the same checks plus two offline evaluations. The script checks the seven correct predictions on this fixture, compares all seven printed predictions and gaps across runs, and prints the temporary evidence directory. The measured runtime can vary. The e5 assets for this release use revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`.
