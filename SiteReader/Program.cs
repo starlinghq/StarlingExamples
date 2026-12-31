@@ -208,16 +208,24 @@ static async Task<int> MapAsync(SiteIndex index, VisualIndex? visual, int? secti
     // Every page on one site shares a lot (its name, its address, its tone), and e5 vectors of related text sit
     // close together anyway. Subtracting the site's mean vector leaves what distinguishes each page, which is
     // what the sections should be built from.
-    float[] siteMean = Mean(pages.Select(p => p.Vector));
-    var ml = new MLContext(seed: 1);
-    IDataView data = ml.Data.LoadFromEnumerable(pages.Select(p => new PageRow { Features = Centered(p.Vector, siteMean) }));
-    var model = ml.Clustering.Trainers.KMeans(new Microsoft.ML.Trainers.KMeansTrainer.Options
+    PageCluster[] predictions;
+    if (pages.Count == 1)
     {
-        FeatureColumnName = nameof(PageRow.Features),
-        NumberOfClusters = k,
-        NumberOfThreads = 1,
-    }).Fit(data);
-    var predictions = ml.Data.CreateEnumerable<PageCluster>(model.Transform(data), reuseRowObject: false).ToArray();
+        predictions = [new PageCluster { PredictedLabel = 1, Score = [0] }];
+    }
+    else
+    {
+        float[] siteMean = Mean(pages.Select(p => p.Vector));
+        var ml = new MLContext(seed: 1);
+        IDataView data = ml.Data.LoadFromEnumerable(pages.Select(p => new PageRow { Features = Centered(p.Vector, siteMean) }));
+        var model = ml.Clustering.Trainers.KMeans(new Microsoft.ML.Trainers.KMeansTrainer.Options
+        {
+            FeatureColumnName = nameof(PageRow.Features),
+            NumberOfClusters = k,
+            NumberOfThreads = 1,
+        }).Fit(data);
+        predictions = ml.Data.CreateEnumerable<PageCluster>(model.Transform(data), reuseRowObject: false).ToArray();
+    }
 
     Console.WriteLine($"{index.Site}: {pages.Count} pages in {k} sections");
     var outline = new StringBuilder();
@@ -455,7 +463,7 @@ static float[] Mean(IEnumerable<float[]> vectors)
         TensorPrimitives.Add(sum, v, sum);
     }
     float norm = TensorPrimitives.Norm(sum!);
-    TensorPrimitives.Divide(sum!, norm, sum!);
+    if (norm > 0) TensorPrimitives.Divide(sum!, norm, sum!);
     return sum!;
 }
 
@@ -463,7 +471,8 @@ static float[] Centered(float[] vector, float[] mean)
 {
     float[] result = new float[vector.Length];
     TensorPrimitives.Subtract(vector, mean, result);
-    TensorPrimitives.Divide(result, TensorPrimitives.Norm(result), result);
+    float norm = TensorPrimitives.Norm(result);
+    if (norm > 0) TensorPrimitives.Divide(result, norm, result);
     return result;
 }
 

@@ -19,11 +19,7 @@ question='Can I go to the Harbour Branch on Saturday morning?'
 ask() {
   run ask "$question" | tee "$work/$1.txt"
   # A retrieved URL alone does not show that the answer cited it.
-  awk -v url="$hours" '
-    $2 == url && $1 ~ /^\[[1-4]\]$/ { refs[$1]=1 }
-    /^Answer: / { for (ref in refs) if (index($0, ref)) cited=1 }
-    END { exit !cited }
-  ' "$work/$1.txt" || { echo "No citation to $hours in $1 answer" >&2; exit 1; }
+  awk -v url="$hours" -f citation.awk "$work/$1.txt" || { echo "No citation to $hours in $1 answer" >&2; exit 1; }
 }
 dotnet restore --locked-mode --source https://api.nuget.org/v3/index.json
 dotnet build -c Release --no-restore

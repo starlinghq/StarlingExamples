@@ -17,6 +17,7 @@ jobs:
       - run: dotnet restore --locked-mode --no-http-cache --source https://api.nuget.org/v3/index.json --packages "$RUNNER_TEMP/smoke-packages"
       - run: dotnet build -c Release --no-restore
       - run: dotnet run -c Release --no-build
+      - run: bash citation.sh
       - name: Check a missing page fails the smoke
         run: |
           mv bin/Release/net10.0/sample-site/visit/hours.html "$RUNNER_TEMP/hours.html"
