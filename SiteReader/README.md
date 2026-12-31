@@ -275,3 +275,20 @@ Measured file bytes for the verified assets on Debian 13 x64. These totals exclu
 | EmbeddingGemma 2 | `914f7f89142e33e77833254d9c9b90c3cef7303b` | 2,872,083,362 |
 
 Playwright 1.64.1 downloaded Chrome for Testing 156.0.8078.4 and its headless shell (revision 1248, 191.1 and 120 MiB) plus FFmpeg (2.2 MiB). See [the project](SiteReader.csproj) and [CPU lock](packages.lock.json) for all dependencies. The direct CPU pins are Starlings 0.5.0, AngleSharp 1.9.1, Microsoft.Playwright 1.64.1, Microsoft.ML.OnnxRuntime 1.30.0 and Microsoft.ML.OnnxRuntimeGenAI 0.17.1.
+
+### Linux CPU replay
+
+`bash verify.sh visual` passed on Debian 13 x64, SDK 10.0.405, runtime 10.0.16, four CPUs of quota and a 16 GiB memory limit. This is one run with a verified cache and a fresh index. The original empty-cache locked restore from NuGet.org took 27.72 s. Downloads are excluded from the following times.
+
+| Step | Seconds | Observed result |
+| --- | ---: | --- |
+| crawl sample | 22.9 | 18 pages, 26 passages, 200 entity mentions |
+| map | 39.6 | 4 sections |
+| ask before look | 50.5 | Saturday hours, no banner |
+| look | 386.0 | 60 regions, 26 distinct blocks |
+| ask after look | 43.2 | Closure notice and a cited closure answer |
+| find | 31.2 | Branches map first at 0.699, then two footers |
+
+The regular hours are misleading in isolation. Both runs returned `[1] http://localhost:8787/visit/hours.html (cosine 0.841)`. The first answer lines and the visual notice matched the hours example above. The visual answer continued with extra information about holidays, access and the address. A correct citation alone cannot guarantee a useful answer.
+
+The slowest operation was embedding the blocks (354.6 s), compared with 2.2 s for rendering and 5.1 s for 44 screenshots. A separate one-page probe with a 150-second limit timed out during visual processing. Use the progress output to distinguish this from a missing browser, which fails at launch.
