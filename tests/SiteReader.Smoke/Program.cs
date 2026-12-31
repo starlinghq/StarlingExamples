@@ -1,3 +1,5 @@
+await CrawlChecks.RunAsync();
+
 string[] expected =
 [
     "/", "/visit/", "/services/", "/events/", "/kids/",
