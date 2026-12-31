@@ -249,3 +249,29 @@ dotnet run --project ../tests/SiteReader.Smoke -c Release --no-restore
 ```
 
 Only AngleSharp 1.9.1 is required. This builds the same crawler, fixture server and JSON index types as SiteReader. It checks a two-page cap, restarts the server, checks all 18 public URLs exactly once and reads the hours table back from a temporary index with empty vectors and entities. Repeated links are normal. Repeated requests, off-site traffic and access to the staff area fail the test. CI also omits the hours page from the build output and expects failure.
+
+## Replaying the hours check
+
+On Linux x64 CPU from this directory with .NET 10 SDK, Bash, GNU timeout, awk, grep and a free localhost port 8787, choose one of these commands.
+
+```sh
+bash verify.sh text
+bash verify.sh visual    # includes the text check
+```
+
+The script restores the published CPU packages in locked mode, builds Release and runs the CLI with a fresh temporary index. It prints the directory for inspection. Remove it after review. Set `SITEREADER_CACHE` to reuse a model cache. Downloads verify SHA-256 and each CLI command has a 30-minute limit. The script matches an answer citation to the numbered hours URL and rejects banner output before the visual pass. The visual run also checks the exact closure notice. Inspect the words of each answer separately because the model can paraphrase or misinterpret a cited passage.
+
+If Chromium is missing, `look` exits 1 with `Executable doesn't exist`. The script reproduces this with an empty `PLAYWRIGHT_BROWSERS_PATH` before calling `download-visual` in the normal environment. Keep the same browser path across download and use. Linux also needs the shared libraries for Playwright Chromium. On a minimal image, use Playwright's Linux dependency instructions for the pinned version. During `look`, lines beginning with `look  /` trace rendering. After rendering, watch the distinct block count and batch progress, then the separate rendering, screenshot and embedding timings.
+
+### Download inventory
+
+Measured file bytes for the verified assets on Debian 13 x64. These totals exclude the NuGet packages, temporary files and browser.
+
+| Model | Pinned revision | Bytes |
+| --- | --- | ---: |
+| multilingual-e5-small | `614241f622f53c4eeff9890bdc4f31cfecc418b3` | 487,351,240 |
+| gliner2-base-v1 | `f9634218e53580c56edf0de97ca1a7d3f1c2354e` | 837,935,300 |
+| Qwen3.5-0.8B fp32x | `2fc06364715b967f1860aea9cf38778875588b17` | 3,117,490,722 |
+| EmbeddingGemma 2 | `914f7f89142e33e77833254d9c9b90c3cef7303b` | 2,872,083,362 |
+
+Playwright 1.64.1 downloaded Chrome for Testing 156.0.8078.4 and its headless shell (revision 1248, 191.1 and 120 MiB) plus FFmpeg (2.2 MiB). See [the project](SiteReader.csproj) and [CPU lock](packages.lock.json) for all dependencies. The direct CPU pins are Starlings 0.5.0, AngleSharp 1.9.1, Microsoft.Playwright 1.64.1, Microsoft.ML.OnnxRuntime 1.30.0 and Microsoft.ML.OnnxRuntimeGenAI 0.17.1.

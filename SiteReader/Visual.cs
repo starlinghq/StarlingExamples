@@ -134,6 +134,7 @@ internal static class Visual
 
         // Rendering needs no model, so it runs while EmbeddingGemma 2 may still be loading; wait for it only here.
         EmbeddingGemma2MultimodalEmbedder embedder = getEmbedder();
+        log($"Embedding {toEmbed.Count} distinct blocks on {pages.Count} pages...");
         var embed = Stopwatch.StartNew();
         var vectors = new Dictionary<string, float[]>();
         foreach (string[] batch in toEmbed.Chunk(8))
@@ -141,6 +142,7 @@ internal static class Visual
             float[][] batchVectors = embedder.EmbedBatch([.. batch.Select(c => EmbeddingGemma2ImageDecoder.DecodeFile(Path.Combine(shotsDir, c)))]);
             for (int i = 0; i < batch.Length; i++)
                 vectors[batch[i]] = batchVectors[i];
+            log($"Embedded {vectors.Count}/{toEmbed.Count} distinct blocks.");
         }
         foreach (VisualPage p in pages)
         {
