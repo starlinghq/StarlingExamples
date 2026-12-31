@@ -238,3 +238,14 @@ Crawl only sites you are allowed to. The crawler stays on the start URL's scheme
 | EmbeddingGemma 2 (text and image, for `look` and `find`) | Apache-2.0, with the [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy) | about 2.9 GB |
 
 Chromium is downloaded by Playwright's installer. The sample site is fictional; any resemblance to a real library is accidental.
+
+## Model-free smoke
+
+From this directory, with .NET 10 and localhost port 8787 free, run
+
+```sh
+dotnet restore ../tests/SiteReader.Smoke --locked-mode --source https://api.nuget.org/v3/index.json
+dotnet run --project ../tests/SiteReader.Smoke -c Release --no-restore
+```
+
+Only AngleSharp 1.9.1 is required. This builds the same crawler, fixture server and JSON index types as SiteReader. It checks a two-page cap, restarts the server, checks all 18 public URLs exactly once and reads the hours table back from a temporary index with empty vectors and entities. Repeated links are normal. Repeated requests, off-site traffic and access to the staff area fail the test. CI also omits the hours page from the build output and expects failure.
