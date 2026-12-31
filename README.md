@@ -16,7 +16,7 @@ They are written as package consumers: every example references the published `S
 | [SiteReader](SiteReader) | Crawls a website politely, works out its sections, and answers questions with the page each answer came from; optionally renders the pages to see their layout (banners, tables, maps, forms) and search them by description | e5, GLiNER2, Qwen3.5, EmbeddingGemma 2 (image); ML.NET k-means; Playwright | Available |
 | PhotoAlbums | Sorts a folder of photos into albums and names them; finds photos from a description | EmbeddingGemma 2 (image); ML.NET k-means | Planned |
 | VideoMoments | Finds where in a video something happens ("the dog jumps into the lake") and prints timestamps | EmbeddingGemma 2 (video, FFmpeg 8) | Planned |
-| FeedbackRadar | Groups customer reviews or tickets by topic, flags near-duplicates and unusual ones, pulls out the products and places mentioned | e5 in an ML.NET pipeline (clustering, anomaly detection), GLiNER2 | Planned |
+| [FeedbackRadar](FeedbackRadar) | Routes fictional support tickets to billing, delivery or account access and evaluates the results on seven held-out requests | e5 in ML.NET, maximum-entropy classifier | Available |
 | LogPatterns | Clusters log lines into recurring patterns, flags patterns not seen before, and names each one | e5 in ML.NET, Qwen3.5 | Planned |
 | ReceiptReader | Reads photographed receipts and invoices into a CSV of merchant, date, items and total | PaddleOCR (PP-OCRv5), GLiNER2 | Waiting for a published OCR package |
 
@@ -29,10 +29,6 @@ EmbeddingGemma 2 puts images and text in one embedding space. The example embeds
 ### VideoMoments
 
 The EmbeddingGemma 2 video adapter decodes a clip with your own LGPL build of FFmpeg 8 and samples it the way the upstream model does. The example cuts a long video into short overlapping windows, embeds each one, and ranks the windows against a text description, printing start and end times you can jump to.
-
-### FeedbackRadar
-
-Classical machine learning over modern features. e5 embeddings enter an ordinary ML.NET pipeline through `Starlings.Models.E5.MLNet`; k-means groups the feedback into topics, randomized-PCA anomaly detection flags reviews unlike the rest, and cosine similarity finds near-duplicates. GLiNER2 extracts the products, features and locations each topic mentions. Because e5 is multilingual, reviews in different languages land in the same topics.
 
 ### LogPatterns
 

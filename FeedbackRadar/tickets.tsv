@@ -1,0 +1,19 @@
+train	billing	My card was charged twice for one order.
+train	billing	I need an invoice for my purchase.
+train	billing	When will the refund reach my bank?
+train	billing	The total on the receipt is incorrect.
+train	delivery	The tracking number is missing.
+train	delivery	My package never arrived.
+train	delivery	Please correct the shipping address.
+train	delivery	The courier left my parcel at a different house.
+train	access	My password reset email has not arrived.
+train	access	I cannot log into my account.
+train	access	My account has been locked.
+train	access	The sign-in code expired.
+test	billing	Why did you charge my card twice?
+test	delivery	Where is my package?
+test	access	I forgot my password and cannot sign in.
+test	billing	My invoice lists the wrong amount.
+test	delivery	Can I redirect my parcel to a new address?
+test	access	The verification code won't work.
+test	billing	I paid for express delivery but the parcel was late. Can I get a refund?
