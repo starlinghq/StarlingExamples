@@ -226,7 +226,7 @@ Most of those 71 s were waiting, not computing, so `explore` now overlaps and sk
 
 ## Crawling other sites
 
-Crawl only sites you are allowed to. The crawler stays on the start URL's scheme, host and port, follows robots.txt (Allow, Disallow, wildcards and Crawl-delay for `*` or its own agent), waits between requests, and stops at `--max-pages`. Its user agent names this repository.
+Crawl only sites you are allowed to. The crawler stays on the start URL's scheme, host and port, follows robots.txt (Allow, Disallow, wildcards and Crawl-delay for `*` or its own agent), waits between requests, and stops at `--max-pages`. Its user agent names this repository. Use the final URL. The HTTP crawler skips redirects, including for robots.txt (where it treats an unavailable file as no rules). The optional browser runs page scripts and can load third-party resources, so use it only with trusted pages. The bundled sample needs no third-party resources.
 
 ## Models and licences
 

@@ -160,7 +160,12 @@ static async Task<int> CrawlAsync(string target, int maxPages, TimeSpan delay, M
         : null;
     Uri start = server?.Url ?? new Uri(target);
 
-    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+    // Validate links before any request. Automatic redirects would contact the destination
+    // before the crawler could check its origin or robots rules.
+    using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = server is null })
+    {
+        Timeout = TimeSpan.FromSeconds(20),
+    };
     http.DefaultRequestHeaders.UserAgent.ParseAdd(Crawler.UserAgent);
     var crawler = new Crawler(http, new CrawlerOptions(maxPages, delay));
     Console.WriteLine($"Crawling {start} (at most {maxPages} pages, {delay.TotalMilliseconds:F0} ms apart)");
