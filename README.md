@@ -2,7 +2,7 @@
 
 Example programs that use [Starling](https://github.com/starlinghq/starling) to solve real problems in .NET: reading a website, organising photos, finding a moment in a video, triaging feedback. Each one is a small console program that downloads its models once; after that the models run on your machine and never use the network (an example that reads a website still fetches the site). Nothing is sent to a hosted API.
 
-They are written as package consumers: every example references the published `Starlings.*` packages on nuget.org (0.5.0) and builds on its own, outside this repository. For the API itself, the [Starling README](https://github.com/starlinghq/starling#readme) and its [samples](https://github.com/starlinghq/starling/tree/main/ai-dotnet/samples) are the reference. The examples here combine several models, and ML.NET where classical machine learning fits, into one complete job each.
+They are written as package consumers: every example references the published `Starlings.*` packages on nuget.org (0.5.0 for SiteReader and FeedbackRadar, 0.6.0 for ReceiptReader) and builds on its own, outside this repository. For the API itself, the [Starling README](https://github.com/starlinghq/starling#readme) and its [samples](https://github.com/starlinghq/starling/tree/main/ai-dotnet/samples) are the reference. The examples here combine several models, and ML.NET where classical machine learning fits, into one complete job each.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ They are written as package consumers: every example references the published `S
 | VideoMoments | Finds where in a video something happens ("the dog jumps into the lake") and prints timestamps | EmbeddingGemma 2 (video, FFmpeg 8) | Planned |
 | [FeedbackRadar](FeedbackRadar) | Routes fictional support tickets to billing, delivery or account access and evaluates the results on seven held-out requests | e5 in ML.NET, maximum-entropy classifier | Available |
 | LogPatterns | Clusters log lines into recurring patterns, flags patterns not seen before, and names each one | e5 in ML.NET, Qwen3.5 | Planned |
-| ReceiptReader | Reads photographed receipts and invoices into a CSV of merchant, date, items and total | PaddleOCR (PP-OCRv5), GLiNER2 | Waiting for a published OCR package |
+| [ReceiptReader](ReceiptReader) | Reads three fictional receipts and shows where each field came from or why it is unresolved | PP-OCRv5 mobile (Experimental), GLiNER2 | Available on Linux x64 CPU |
 
 The planned examples are described below so the intent is clear before the code lands. Each will follow the same shape as SiteReader: a `download` command, commands that run offline, a README with the output of a real run, and a section on what it gets wrong.
 
@@ -33,10 +33,6 @@ The EmbeddingGemma 2 video adapter decodes a clip with your own LGPL build of FF
 ### LogPatterns
 
 Log lines are normalised (numbers, ids and paths masked), embedded with e5 and clustered in ML.NET, so "connection reset by peer" and "Connection to 10.0.0.4 reset" become one pattern. New lines are scored against the known patterns to surface the ones that have never appeared before. Qwen3.5 gives each pattern a short name from a few of its lines.
-
-### ReceiptReader
-
-`Starlings.Models.PaddleOcr` (PP-OCRv5 detection and recognition) is in the Starling repository but not yet on nuget.org. Once it is published, this example reads receipts and invoices: OCR finds and reads each line, GLiNER2 labels the merchant, date, line items and total, and the rows go to a CSV. OCR would also let SiteReader read text that is only in images, such as banners and scanned notices.
 
 ## Licences
 

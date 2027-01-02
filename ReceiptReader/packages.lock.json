@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Direct",
+        "requested": "[1.30.0, 1.30.0]",
+        "resolved": "1.30.0",
+        "contentHash": "RaF3KjPXB/IbNvvrcQtrxS/NZjB9dEHnZQTsdJCLP5Fnn1Jj3LomeqR1mMAoRFKinJ0pIe85PLhLlfGBYqzgWA==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.30.0"
+        }
+      },
+      "SkiaSharp": {
+        "type": "Direct",
+        "requested": "[4.153.1, 4.153.1]",
+        "resolved": "4.153.1",
+        "contentHash": "TghYLOUaP3q6rTjQw7U9uQaaXh8lEs9rfA1U7/VtmyAptVDtj/SmjtcWzFWmcC/VMWxe3QgbV9uyvqDL7ySFtQ==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "4.153.1",
+          "SkiaSharp.NativeAssets.macOS": "4.153.1"
+        }
+      },
+      "SkiaSharp.NativeAssets.Linux.NoDependencies": {
+        "type": "Direct",
+        "requested": "[4.153.1, 4.153.1]",
+        "resolved": "4.153.1",
+        "contentHash": "NrnPjcxjcRau4GMOY0BTpUdMey+MnmLU3jC5AuExEFHPS2NkX1tdkXW0n/c5nQMMHBTAMpHnt7qEOpXs2FNfIQ=="
+      },
+      "Starlings.Models.Gliner2": {
+        "type": "Direct",
+        "requested": "[0.6.0, 0.6.0]",
+        "resolved": "0.6.0",
+        "contentHash": "Hon7jBJRHOTNMd8EY3ggRiXDa25K+MZ/9N2Sv8Pu0f8hbbQcM2ROWOkUDrVITDYa2grVnHmaX52c0f90cJWaEw==",
+        "dependencies": {
+          "Starlings.Acquisition": "[0.6.0]",
+          "Starlings.Models.Abstractions": "[0.6.0]",
+          "Starlings.Runtime.Onnx": "[0.6.0]",
+          "Starlings.Tokenizers": "[0.3.6]"
+        }
+      },
+      "Starlings.Models.PaddleOcr": {
+        "type": "Direct",
+        "requested": "[0.6.0, 0.6.0]",
+        "resolved": "0.6.0",
+        "contentHash": "8XaxwN4+aR74NDqC5PdZjbGHnL9T30NHCAci6fdjpfyZzHwEt1xHNwScV7Oz7wV7X7zgKmBcNQjLTpXwoSIAtw==",
+        "dependencies": {
+          "Starlings.Acquisition": "[0.6.0]",
+          "Starlings.Models.Abstractions": "[0.6.0]",
+          "Starlings.Runtime.Onnx": "[0.6.0]"
+        }
+      },
+      "Microsoft.ML.OnnxRuntime.Managed": {
+        "type": "Transitive",
+        "resolved": "1.30.0",
+        "contentHash": "KHW+vp+i4Mdf6RhIsMvurTVepafXHjg8/VQ0o6sa2wEK0KzV/4iEoRTUvsymcRP+XPAM/r6kZCaTADdV6Xn4RA==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "4.153.1",
+        "contentHash": "YTojWeWIhnpF7uC8vpMxB5wRONKkDB2t3r/nNPA3DL2pgj9fqMXRevA/rIanYazWnco4jo1ufgp3HkXuh1Tz8A=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "4.153.1",
+        "contentHash": "Yqg6rChTVh0BUE8QQxtOA3uUBnihfgID4yex/AvDa0+os2bVcBjmI3Qj9tnOB+R1hd/Jry1Gwl8qw5JI9HZG8Q=="
+      },
+      "Starlings.Acquisition": {
+        "type": "Transitive",
+        "resolved": "0.6.0",
+        "contentHash": "Cpg0CKhb7fuPveCsLeWWaCGrtO6v/ttECFeCizH+zB4foN91y7V9x/C1s74W/tgA7kfOcAi2ncocYZzL6Kn6Sg=="
+      },
+      "Starlings.Models.Abstractions": {
+        "type": "Transitive",
+        "resolved": "0.6.0",
+        "contentHash": "Nz3VKeZXX8syeoyMMvZsKo3qviggGMNe/3BMQWHqbEQD3G2iw0hsXdCpMBLYWkYWkRj/yOrXUfT8u6f5jQqE4g==",
+        "dependencies": {
+          "Starlings.Acquisition": "[0.6.0]"
+        }
+      },
+      "Starlings.Runtime.Onnx": {
+        "type": "Transitive",
+        "resolved": "0.6.0",
+        "contentHash": "n2Ex1oxr7TymK11t7ZTqaWZp2IIlDNQ2IDXeY8pTuVkcsfYDX7Uqth+hjSl4wmC0yKDSnVTA4RoyWPhyumugLQ==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "[1.30.0]"
+        }
+      },
+      "Starlings.Tokenizers": {
+        "type": "Transitive",
+        "resolved": "0.3.6",
+        "contentHash": "dNUaUK+g7xop4cM4ZcN2YSZP9c4dHhpenjEwcQfUf0zNGqJE28F28shgU3pDb3LkxpYqqyOyzG19hcWmFJtjQg=="
+      },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
+      }
+    }
+  }
+}
