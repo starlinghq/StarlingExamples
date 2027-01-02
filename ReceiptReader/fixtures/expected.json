@@ -1,0 +1,5 @@
+{
+  "normal":  { "shop": "WILLOW KITE", "date": "2026-02-14", "items": ["TEA 3.20", "CAKE 4.50"], "total": "7.70" },
+  "rotated": { "shop": "LUNAR FINCH", "date": "2026-03-18", "items": ["FIGS 5.80", "MILK 2.10"], "total": "7.90" },
+  "missing": { "shop": "MOSS COMET", "date": "2026-04-07", "items": ["SOAP 1.25", "SALT 2.00"], "total": null }
+}
